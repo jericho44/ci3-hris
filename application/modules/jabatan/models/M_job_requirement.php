@@ -31,29 +31,24 @@ class M_job_requirement extends CI_Model
 
 	public function create($data)
 	{
-		$now = date('Y-m-d H:i:s');
-		$sql = "INSERT INTO {$this->table} (kode_persyaratan, nama_persyaratan, created_by, created_at)
-                VALUES (?, ?, ?, ?)";
+
+		$sql = "INSERT INTO {$this->table} (kode_persyaratan, nama_persyaratan)
+                VALUES (?, ?)";
 		$this->db->query($sql, [
 			$data['kode_persyaratan'],
 			$data['nama_persyaratan'],
-			$data['created_by'] ?? null,
-			$data['created_at'] ?? $now,
 		]);
 		return $this->db->insert_id();
 	}
 
-	public function update($id, $data)
+	public function update($code, $data)
 	{
 		$sql = "UPDATE {$this->table}
-                SET kode_persyaratan = ?, nama_persyaratan = ?, updated_by = ?, updated_at = ?
-                WHERE id = ?";
+                SET nama_persyaratan = ?
+                WHERE kode_persyaratan = ?";
 		return $this->db->query($sql, [
-			$data['kode_persyaratan'],
 			$data['nama_persyaratan'],
-			$data['updated_by'] ?? null,
-			date('Y-m-d H:i:s'),
-			(int)$id,
+			$code,
 		]);
 	}
 

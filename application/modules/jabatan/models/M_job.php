@@ -31,10 +31,9 @@ class M_job extends CI_Model
 
 	public function create($data)
 	{
-		$now = date('Y-m-d H:i:s');
 		$sql = "INSERT INTO {$this->table}
-                    (kode_jabatan, nama_jabatan, kode_level_jabatan, kode_jabatan_atasan, kode_org, kode_perusahaan, kode_eselon, created_by, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    (kode_jabatan, nama_jabatan, kode_level_jabatan, kode_jabatan_atasan, kode_org, kode_perusahaan, kode_eselon)
+                VALUES (?, ?, ?, ?, ?, ?, ?)";
 		$this->db->query($sql, [
 			$data['kode_jabatan'],
 			$data['nama_jabatan'],
@@ -43,30 +42,24 @@ class M_job extends CI_Model
 			$data['kode_org'] ?? null,
 			$data['kode_perusahaan'] ?? null,
 			$data['kode_eselon'] ?? null,
-			$data['created_by'] ?? null,
-			$data['created_at'] ?? $now,
 		]);
 		return $this->db->insert_id();
 	}
 
-	public function update($id, $data)
+	public function update($code, $data)
 	{
 		$sql = "UPDATE {$this->table}
-                SET kode_jabatan = ?, nama_jabatan = ?, kode_level_jabatan = ?,
-                    kode_jabatan_atasan = ?, kode_org = ?, kode_perusahaan = ?, kode_eselon = ?,
-                    updated_by = ?, updated_at = ?
-                WHERE id = ?";
+                SET nama_jabatan = ?, kode_level_jabatan = ?,
+                    kode_jabatan_atasan = ?, kode_org = ?, kode_perusahaan = ?, kode_eselon = ?
+                WHERE kode_jabatan = ?";
 		return $this->db->query($sql, [
-			$data['kode_jabatan'],
 			$data['nama_jabatan'],
 			$data['kode_level_jabatan'] ?? null,
 			$data['kode_jabatan_atasan'] ?? null,
 			$data['kode_org'] ?? null,
 			$data['kode_perusahaan'] ?? null,
 			$data['kode_eselon'] ?? null,
-			$data['updated_by'] ?? null,
-			date('Y-m-d H:i:s'),
-			(int)$id,
+			$code,
 		]);
 	}
 

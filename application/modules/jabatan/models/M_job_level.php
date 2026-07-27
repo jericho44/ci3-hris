@@ -31,29 +31,23 @@ class M_job_level extends CI_Model
 
 	public function create($data)
 	{
-		$now = date('Y-m-d H:i:s');
-		$sql = "INSERT INTO {$this->table} (kode_level_jabatan, nama_level_jabatan, created_by, created_at)
-                VALUES (?, ?, ?, ?)";
+		$sql = "INSERT INTO {$this->table} (kode_level_jabatan, nama_level_jabatan)
+                VALUES (?, ?)";
 		$this->db->query($sql, [
 			$data['kode_level_jabatan'],
 			$data['nama_level_jabatan'],
-			$data['created_by'] ?? null,
-			$data['created_at'] ?? $now,
 		]);
 		return $this->db->insert_id();
 	}
 
-	public function update($id, $data)
+	public function update($code, $data)
 	{
 		$sql = "UPDATE {$this->table}
-                SET kode_level_jabatan = ?, nama_level_jabatan = ?, updated_by = ?, updated_at = ?
-                WHERE id = ?";
+                SET nama_level_jabatan = ?
+                WHERE kode_level_jabatan = ?";
 		return $this->db->query($sql, [
-			$data['kode_level_jabatan'],
 			$data['nama_level_jabatan'],
-			$data['updated_by'] ?? null,
-			date('Y-m-d H:i:s'),
-			(int)$id,
+			$code,
 		]);
 	}
 
