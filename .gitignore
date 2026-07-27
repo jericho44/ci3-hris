@@ -1,0 +1,147 @@
+# ============================================================
+# .gitignore — Fresh CI3 HMVC Starter
+# ============================================================
+
+# ============================================================
+# CodeIgniter 3
+# ============================================================
+
+# Cache
+application/cache/*
+!application/cache/index.html
+
+# Logs
+application/logs/*
+!application/logs/index.html
+
+# Sessions (jika disimpan ke file)
+application/sessions/*
+!application/sessions/index.html
+
+# ============================================================
+# Uploads & Storage
+# ============================================================
+uploads/*
+!uploads/.gitkeep
+
+# File attachment (local storage) — jangan commit ke repo
+attachments/*
+!attachments/.gitkeep
+
+# ============================================================
+# Environment & Config Sensitif
+# ============================================================
+.env
+.env.local
+.env.*.local
+
+# Jangan commit password/config asli — gunakan .example
+application/config/database.php
+application/config/jwt.php
+
+# ============================================================
+# Composer
+# ============================================================
+vendor/
+composer.lock
+
+# ============================================================
+# Node (jika ada asset build)
+# ============================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ============================================================
+# OS Files
+# ============================================================
+
+# macOS
+.DS_Store
+._.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+
+# ============================================================
+# IDE & Editor
+# ============================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# JetBrains (PhpStorm, IntelliJ, dll)
+.idea/
+*.iml
+*.iws
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+
+# NetBeans
+nbproject/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# ============================================================
+# Script Temporary (jangan commit!)
+# ============================================================
+cleanup.php
+generate_*.php
+debug_*.php
+test_*.php
+
+# ============================================================
+# Build / Temp
+# ============================================================
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# ============================================================
+# Library besar (sudah di-commit tapi sebaiknya exclude)
+# ============================================================
+# Uncomment jika ingin exclude library besar dari repo:
+# application/libraries/tcpdf/
+# application/libraries/fpdi/
+# application/libraries/fpdf/
+# application/libraries/libraries.zip
+
+# ============================================================
+# Testing
+# ============================================================
+tests/mocks/database/ci_test.sqlite
+tests/tests/
+tests/results/
+
+# ============================================================
+# User Guide Source (bawaan CI3)
+# ============================================================
+user_guide_src/build/*
+user_guide_src/cilexer/build/*
+user_guide_src/cilexer/dist/*
+user_guide_src/cilexer/pycilexer.egg-info/*

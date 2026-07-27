@@ -1,0 +1,2 @@
+-- Folder ini untuk referensi SQL schema saja.
+-- Jalankan secara manual sesuai kebutuhan.

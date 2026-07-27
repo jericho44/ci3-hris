@@ -1,0 +1,38 @@
+.card-heading{
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    background-color: #e3e3e3;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 1px solid rgb(215, 215, 215);
+}
+
+.table {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.card-body{
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+}
+
+.table thead th{ 
+    text-align: center;
+}
+
+.table tbody td{
+    white-space: nowrap;
+}
+
+.table-area{
+    overflow-y: hidden;
+}
+
+.tb_modules tbody tr{
+    cursor : pointer;
+}
+

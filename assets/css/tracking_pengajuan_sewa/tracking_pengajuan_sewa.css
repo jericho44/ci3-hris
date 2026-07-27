@@ -1,0 +1,157 @@
+.body{
+    overflow: hidden;
+    height: 700px;
+}
+
+.track-index {
+    width: 100%;
+    height: 50px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column; 
+    margin-top: 40px;
+
+}
+
+.line {
+    display: flex;
+    /* justify-content: space-evenly;  */
+    justify-content: center;
+    gap:21%;
+    width: 90%; 
+    height: 2px;
+    background: repeating-linear-gradient(90deg,rgb(125, 125, 125) 0 3px,#0000 0 7px);
+    position: relative;
+    align-items: center;
+}
+
+.circle-bg {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    background-color: #007bff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.circle {
+    width: 40px;
+    height: 40px;
+    background-color: #3067a2;
+    border: 3px solid #fff;
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+}
+
+.circle span{
+    position: absolute;
+    color: #3067a2;
+    font-size: 9px;
+    margin-top: 5px;
+    font-weight: bold;
+    
+}
+
+.text-label-tracking{
+    position: absolute;
+    display: flex;
+    width: 120px;
+    margin-top: 85px;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 13px;
+    /* border: 1px solid black; */
+}
+
+
+.detail-data{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.detail-pjbd{
+    width: 90%;
+    /* height: 30px; */
+    padding: 10px;
+    border: 1px solid rgb(176, 176, 176);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: row;
+    font-size: 12px;
+}
+
+
+.track-card {
+    width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center; 
+    /* align-items: center; */
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 70px;
+    gap: 7%;
+}
+
+.column-track{
+    display: flex;
+    flex-direction: column;
+    gap:30px;
+}
+
+.hover:hover{
+    cursor: pointer;
+}
+
+.card-label {
+    position: relative;
+    width: 240px;
+    /* height: 220px; */
+    background-color: #fff4b4;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    box-sizing: border-box; /* Pastikan padding/border tidak mengubah ukuran elemen */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    padding: 10px;
+}
+
+
+.card-label text{
+    width: 200px;
+    position: absolute;
+    /* margin-top: -240px; */
+    font-size: 12px;
+
+}
+
+.isi-card{
+    display:flex; 
+    flex-direction: row; 
+    font-size:12px; 
+    /* width: 200px;  */
+    margin-left:10px; 
+}
+
+/* .bg-index-label{
+    padding:2px;
+    width:100%;
+    background-color: #ffffff;
+    color: #918b25;
+    border-radius: 5px;
+    text-align: center;
+} */

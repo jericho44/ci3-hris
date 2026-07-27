@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RekapRealisasiSewaRuang" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="Title" fontName="Times New Roman" fontSize="50" isBold="true" pdfFontName="Times-Bold"/>
+	<style name="SubTitle" forecolor="#736343" fontName="Arial" fontSize="18"/>
+	<style name="Column header" forecolor="#666666" fontName="Arial" fontSize="12" isBold="true"/>
+	<style name="Detail" fontName="Arial" fontSize="12"/>
+	<style name="Row" mode="Transparent">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT}%2 == 0]]></conditionExpression>
+			<style backcolor="#E6DAC3"/>
+		</conditionalStyle>
+	</style>
+	<parameter name="User" class="java.lang.String"/>
+	<parameter name="gambar" class="java.lang.String"/>
+	<parameter name="tglAwal" class="java.lang.String"/>
+	<parameter name="tglAkhir" class="java.lang.String"/>
+	<parameter name="namabp" class="java.lang.String"/>
+	<parameter name="item" class="java.lang.String"/>
+	<parameter name="periode" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select
+TO_CHAR(S."JAMAWAL",'HH24:MI') JAMAWAL,
+     TO_CHAR(S."JAMAKHIR",'HH24:MI') JAMAKHIR,S.DURASI,
+        NVL (s.biaya * dp.presentase / 100, 0) biaya,
+     NVL(S.BIAYAPERJAM,0) BIAYAPERJAM,DP.PRESENTASE,B.NAMABP,B.NAMAPERUSAHAAN, B.NAMAORG,B.NAMAJABATAN,
+	 TO_CHAR(D.TGLAWAL,'dd/MM/yyyy') TGLAWAL,substr(D.NAMATARIF,0,1) NAMATARIF,
+	 M.NAMAITEM,s.JUMLAHAKHIR AS Jumlah,'Pengajuan' as grup,H.kodepengajuan kodetrans,DP.KODECOSTCENTER,
+	 H.kodepengajuan, 'No Pengajuan' as NoTrans,
+	 TO_CHAR(S."JAMAWAL", 'HH24:MI')||TO_CHAR(S."JAMAKHIR", 'HH24:MI') AS JAM,
+	 (select (select count(*) total from mh_konfigurasiacc where kodeform='01-04-02')-
+	 (select count(*) total from m_acc where kodeform = '01-04-02' and statusacc = 1 and kodetransaksi=H.KODEPENGAJUAN)
+from dual) ACC,
+	 (SELECT (SELECT COUNT(*) FROM D_COSTCENTERPENGAJUAN WHERE KODEPENGAJUAN=H.kodepengajuan)-
+	 (SELECT COUNT(*) FROM D_COSTCENTERPENGAJUAN WHERE APPROVAL=1 AND KODEPENGAJUAN=H.kodepengajuan)
+FROM DUAL) ACCCOSTECENTER,
+	 S.JUMLAHPESERTA
+from  VM_HRIS_BPARTNERLENGKAP B,h_pengajuan h,D_TGLPENGAJUAN d,SD_ITEMPENGAJUAN s,M_ITEM m,D_COSTCENTERPENGAJUAN DP
+where lower(b.namabp) like lower($P{namabp}) and h.kodepengajuan in (select distinct kodepengajuan from h_realisasi a,d_tglrealisasi b,sd_itemrealisasi c
+where lower(m.kodejenis) like lower($P{item}) and D.tglawal between to_date ($P{tglAwal}, 'mm/dd/yyyy') AND to_date ($P{tglAkhir}, 'mm/dd/yyyy')
+and a.koderealisasi=b.koderealisasi and b.kodetr=c.kodetr)
+  AND B.KODEBP=H.KODEBP AND B.KODEORG = H.KODEORG AND
+  h.kodepengajuan=d.kodepengajuan AND d.kodetp=s.kodetp AND s.kodeitem=m.kodeiteM AND
+  H.KODEPENGAJUAN = DP.KODEPENGAJUAN
+union
+select
+ TO_CHAR(S.JAMAWAL,'HH24:MI'),TO_CHAR(S.JAMAKHIR,'HH24:MI'),S.DURASI,
+      NVL(S.BIAYA * DR.PRESENTASE / 100,0) ,NVL(S.BIAYAPERJAM,0),DR.PRESENTASE,B.NAMABP,B.NAMAPERUSAHAAN,B.NAMAORG,
+     B.NAMAJABATAN,TO_CHAR(D.TGLAWAL,'dd/MM/yyyy') TGLAWAL,substr(D.NAMATARIF,0,1)NAMATARIF,
+	 M.NAMAITEM,s.JUMLAHAKHIR AS Jumlah,'Realisasi' as grup,H.koderealisasi kodetrans,DR.KODECOSTCENTER kodecostcenter,
+	 H.kodepengajuan, 'No. Realisasi' as NoTrans,
+	 TO_CHAR(S."JAMAWAL", 'HH24:MI')||TO_CHAR(S."JAMAKHIR", 'HH24:MI') AS JAM,
+	 (select (select count(*) total from mh_konfigurasiacc where kodeform='01-04-03')-(select count(*) total from m_acc where kodeform = '01-04-03' and statusacc = 1 and kodetransaksi=H.KODEREALISASI)
+from dual) ACC,
+(SELECT (SELECT COUNT(*) FROM D_COSTCENTERREALISASI WHERE KODEREALISASI=H.KODEREALISASI)-(SELECT COUNT(*) FROM D_COSTCENTERREALISASI WHERE APPROVAL=1 AND KODEREALISASI=H.KODEREALISASI)
+FROM DUAL) ACCCOSTECENTER,S.JUMLAHPESERTA
+from VM_HRIS_BPARTNERLENGKAP B,h_realisasi h,D_TGLREALISASI d,SD_ITEMREALISASI s,M_ITEM m,D_COSTCENTERREALISASI DR
+WHERE D.TGLAWAL between to_date ($P{tglAwal}, 'mm/dd/yyyy') AND to_date ($P{tglAkhir}, 'mm/dd/yyyy') AND
+	  h.kodepengajuan in (select kodepengajuan from h_pengajuan a where lower(namabp) like lower($P{namabp})) and lower(M.kodejenis) like lower($P{item}) AND
+	  B.KODEBP=H.KODEBP AND h.koderealisasi=d.koderealisasi AND d.kodetr=s.kodetr AND s.kodeitem=m.kodeitem AND H.KODEREALISASI = DR.KODEREALISASI
+AND B.KODEORG = (SELECT KODEORG FROM H_PENGAJUAN WHERE KODEPENGAJUAN = H.KODEPENGAJUAN)
+ORDER BY KODEPENGAJUAN,KODETRANS,TGLAWAL,JAM,NAMAITEM]]>
+	</queryString>
+	<field name="JAMAWAL" class="java.lang.String"/>
+	<field name="JAMAKHIR" class="java.lang.String"/>
+	<field name="DURASI" class="java.math.BigDecimal"/>
+	<field name="BIAYA" class="java.math.BigDecimal"/>
+	<field name="BIAYAPERJAM" class="java.math.BigDecimal"/>
+	<field name="PRESENTASE" class="java.math.BigDecimal"/>
+	<field name="NAMABP" class="java.lang.String"/>
+	<field name="NAMAPERUSAHAAN" class="java.lang.String"/>
+	<field name="NAMAORG" class="java.lang.String"/>
+	<field name="NAMAJABATAN" class="java.lang.String"/>
+	<field name="TGLAWAL" class="java.lang.String"/>
+	<field name="NAMATARIF" class="java.lang.String"/>
+	<field name="NAMAITEM" class="java.lang.String"/>
+	<field name="JUMLAH" class="java.math.BigDecimal"/>
+	<field name="GRUP" class="java.lang.String"/>
+	<field name="KODETRANS" class="java.lang.String"/>
+	<field name="KODECOSTCENTER" class="java.lang.String"/>
+	<field name="KODEPENGAJUAN" class="java.lang.String"/>
+	<field name="NOTRANS" class="java.lang.String"/>
+	<field name="JAM" class="java.lang.String"/>
+	<field name="ACC" class="java.math.BigDecimal"/>
+	<field name="ACCCOSTECENTER" class="java.math.BigDecimal"/>
+	<field name="JUMLAHPESERTA" class="java.math.BigDecimal"/>
+	<variable name="User" class="java.lang.String"/>
+	<variable name="GrandTotal" class="java.math.BigDecimal" resetType="Group" resetGroup="GRUP" calculation="Sum">
+		<variableExpression><![CDATA[$F{BIAYA}]]></variableExpression>
+	</variable>
+	<group name="GRUP">
+		<groupExpression><![CDATA[$F{GRUP}]]></groupExpression>
+		<groupHeader>
+			<band height="115">
+				<line>
+					<reportElement positionType="FixRelativeToBottom" x="0" y="19" width="555" height="1"/>
+					<graphicElement>
+						<pen lineWidth="1.0" lineColor="#999999"/>
+					</graphicElement>
+				</line>
+				<staticText>
+					<reportElement x="105" y="24" width="98" height="20"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Pemohon]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="203" y="24" width="123" height="20"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Perusahaan]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="326" y="24" width="121" height="20"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Organisasi]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="447" y="24" width="108" height="20"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Jabatan]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="26" y="84" width="67" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Tanggal]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="93" y="84" width="50" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Jam Awal]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="143" y="84" width="50" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Jam Akhir]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="193" y="84" width="90" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Nama Item]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="334" y="84" width="33" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Durasi]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="416" y="84" width="69" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Biaya]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="485" y="84" width="70" height="31"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Total]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="367" y="84" width="22" height="31"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Jml Item]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="1" y="0" width="100" height="20"/>
+					<textElement>
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{GRUP}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1" y="24" width="104" height="20"/>
+					<box leftPadding="0">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NOTRANS}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="15" y="44" width="90" height="30"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{KODETRANS}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="105" y="44" width="98" height="30"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NAMABP}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="203" y="44" width="123" height="30"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NAMAPERUSAHAAN}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="326" y="44" width="121" height="30"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NAMAORG}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="447" y="44" width="108" height="30"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NAMAJABATAN}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="1" y="44" width="8" height="30"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{ACC}.intValue() == 0? "*":""]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="7" y="44" width="8" height="30"/>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{ACCCOSTECENTER}.intValue() == 0? "#":""]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="389" y="84" width="27" height="31"/>
+					<box>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<text><![CDATA[Jml Psrta]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="283" y="84" width="36" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="8"/>
+					</textElement>
+					<text><![CDATA[CC]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="319" y="84" width="15" height="31"/>
+					<box leftPadding="2">
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="2.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font size="8"/>
+					</textElement>
+					<text><![CDATA[%]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="26">
+				<staticText>
+					<reportElement x="361" y="1" width="124" height="20"/>
+					<box leftPadding="3">
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Total]]></text>
+				</staticText>
+				<line>
+					<reportElement positionType="FixRelativeToBottom" x="26" y="1" width="528" height="1"/>
+					<graphicElement>
+						<pen lineWidth="1.5" lineStyle="Solid" lineColor="#000000"/>
+					</graphicElement>
+				</line>
+				<textField pattern="#,##0.00">
+					<reportElement x="485" y="1" width="70" height="20"/>
+					<box rightPadding="3">
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{GrandTotal}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="45" splitType="Stretch">
+			<staticText>
+				<reportElement style="Title" x="259" y="1" width="295" height="25"/>
+				<box>
+					<pen lineWidth="0.0" lineStyle="Double"/>
+					<topPen lineWidth="0.0" lineStyle="Double"/>
+					<leftPen lineWidth="0.0" lineStyle="Double"/>
+					<bottomPen lineWidth="0.0" lineStyle="Double"/>
+					<rightPen lineWidth="0.0" lineStyle="Double"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Top">
+					<font size="17" pdfFontName="Times-Roman"/>
+				</textElement>
+				<text><![CDATA[REKAP REALISASI SEWA RUANG]]></text>
+			</staticText>
+			<image>
+				<reportElement x="1" y="1" width="68" height="37"/>
+				<imageExpression class="java.lang.String"><![CDATA[$P{gambar}]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="52" y="1" width="208" height="17"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[WONOKOYO GROUP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="52" y="18" width="185" height="11"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PT. TIRTO DEWI SEJAHTERA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="52" y="29" width="133" height="12"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DIVISI MANAJEMEN PROPERTI]]></text>
+			</staticText>
+			<line>
+				<reportElement x="1" y="42" width="554" height="1"/>
+				<graphicElement>
+					<pen lineWidth="3.25" lineStyle="Double"/>
+				</graphicElement>
+			</line>
+			<textField>
+				<reportElement x="367" y="22" width="188" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$P{periode}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="2" splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="15" splitType="Stretch">
+			<frame>
+				<reportElement style="Row" mode="Opaque" x="26" y="0" width="529" height="15" forecolor="#D0B48E"/>
+				<textField>
+					<reportElement x="167" y="0" width="90" height="15"/>
+					<box leftPadding="3">
+						<topPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NAMAITEM}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement x="390" y="0" width="69" height="15"/>
+					<box leftPadding="0" rightPadding="3">
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{BIAYAPERJAM}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement x="459" y="0" width="70" height="15"/>
+					<box rightPadding="3">
+						<rightPen lineWidth="1.0"/>
+					</box>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{BIAYA}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="341" y="0" width="22" height="15"/>
+					<box rightPadding="3"/>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{JUMLAH}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="0" y="0" width="55" height="15"/>
+					<box leftPadding="2">
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="1.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{TGLAWAL}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="55" y="0" width="12" height="15"/>
+					<box leftPadding="2">
+						<topPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{NAMATARIF}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="67" y="0" width="50" height="15"/>
+					<box>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{JAMAWAL}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="117" y="0" width="50" height="15"/>
+					<box>
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Center"/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{JAMAKHIR}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="363" y="0" width="27" height="15"/>
+					<box rightPadding="3">
+						<leftPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{JUMLAHPESERTA}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="293" y="0" width="15" height="15"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="8"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{PRESENTASE}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="308" y="0" width="33" height="15"/>
+					<box leftPadding="0" rightPadding="3">
+						<topPen lineWidth="0.0"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement textAlignment="Right"/>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{DURASI}]]></textFieldExpression>
+				</textField>
+			</frame>
+			<textField pattern="">
+				<reportElement x="283" y="0" width="36" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{KODECOSTCENTER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="24" splitType="Stretch">
+			<line>
+				<reportElement positionType="FixRelativeToBottom" x="0" y="3" width="555" height="1"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineColor="#999999"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="3" y="8" width="60" height="15"/>
+				<textElement/>
+				<text><![CDATA[Keterangan:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="63" y="8" width="8" height="15"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[*]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="71" y="8" width="114" height="15"/>
+				<textElement/>
+				<text><![CDATA[Transaksi Sudah Di Acc]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="188" y="8" width="8" height="15"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[#]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="196" y="8" width="130" height="15"/>
+				<textElement/>
+				<text><![CDATA[Cost Center Sudah Di Acc]]></text>
+			</staticText>
+		</band>
+	</columnFooter>
+	<pageFooter>
+		<band height="25" splitType="Stretch">
+			<frame>
+				<reportElement mode="Opaque" x="1" y="1" width="554" height="24" forecolor="#D0B48E" backcolor="#F2EBDF"/>
+				<box leftPadding="4"/>
+				<textField pattern="dd/MM/yyyy HH:mm:ss">
+					<reportElement x="2" y="2" width="100" height="20"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement x="100" y="9" width="4" height="1"/>
+					<graphicElement>
+						<pen lineWidth="1.5"/>
+					</graphicElement>
+				</line>
+				<textField>
+					<reportElement x="102" y="2" width="100" height="20"/>
+					<box leftPadding="3"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$P{User}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="429" y="2" width="80" height="20"/>
+					<textElement textAlignment="Right">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+				</textField>
+				<textField evaluationTime="Report">
+					<reportElement x="509" y="2" width="40" height="20"/>
+					<textElement textAlignment="Left">
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

@@ -1,0 +1,132 @@
+
+.bottom-navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 96%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap:10px;
+    padding: 0;
+    margin: 2%;
+    /* background-color:rgba(74, 74, 74, 0.452); */
+    z-index: 6;
+}
+
+.navbar-card{
+    border-radius: 10px;
+    background: rgb(147,206,250);
+    background: linear-gradient(90deg, rgba(147,206,250,1) 0%, rgba(88,183,255,1) 47%, rgba(29,157,250,1) 100%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    height: 40px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+}
+
+.navbar-card img{
+    width: 30px;
+}
+
+.search-card{
+    background: rgb(75, 126, 165);
+    border-radius: 10px;
+    width: 250px;
+    padding:3px;
+    height: auto;
+    color: rgb(255, 255, 255);
+}
+
+.search-card input{
+    border: none;
+    margin-left:5px;
+    outline: none;
+    color: rgb(255, 255, 255);
+    background: none;
+    background-color: transparent;
+}
+
+.icon-navbar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+    cursor: pointer;
+}
+
+.icon-navbar .img-profile{
+    border-radius: 50%;
+    height:25px; 
+    width:25px;
+    border: 1px solid white;
+}
+
+.label-navbar {
+    position: absolute;
+    display: none;
+    color: rgb(251, 251, 251);
+    margin-top: -80px !important;
+    border-radius: 3px;
+    background: rgb(147,206,250);
+    background: linear-gradient(90deg, rgba(147,206,250,1) 0%, rgba(88,183,255,1) 47%, rgba(29,157,250,1) 100%);
+    padding: 5px;
+    transform: scale(0.8); 
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0; 
+    transition: transform 0.3s ease, opacity 0.3s ease; 
+}
+
+.icon-navbar:hover .label-navbar {
+    display: block;
+    transform: scale(1); 
+    opacity: 1; 
+}
+
+@keyframes zoomInIcon {
+    0% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(1.1); /* Membesar sedikit */
+    }
+}
+
+.icon-navbar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.label-navbar {
+    position: absolute;
+    display: none;
+    color: rgb(251, 251, 251);
+    margin-top: -60px;
+    border-radius: 5px;
+    background-color: #281a6c;
+    padding: 5px;
+    transform: scale(0.8);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.icon-navbar:hover .label-navbar {
+    display: block;
+    animation: zoomIn 0.3s ease forwards;
+}
+
+.icon-navbar:hover {
+    animation: zoomInIcon 0.3s ease forwards; /* Tambahkan animasi pembesaran */
+}
+
